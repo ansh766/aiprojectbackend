@@ -13,6 +13,7 @@ import Chat from "./models/chat.js";
 import UserChats from "./models/userChats.js";
 import Publish from "./models/publish.js";
 import { Prompt } from "./models/codeGenChat.js";
+
 import connectDB from "./config/db.js";
 
 dotenv.config();

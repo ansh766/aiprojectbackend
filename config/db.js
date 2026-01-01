@@ -1,14 +1,28 @@
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-dotenv.config();
+
+// Global variable to cache the database connection
+let cachedConnection = null;
 
 const connectDB = async () => {
+  // If we already have a cached connection, return it
+  if (cachedConnection && mongoose.connection.readyState === 1) {
+    console.log("✅ Using cached MongoDB connection");
+    return cachedConnection;
+  }
+
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("✅ MongoDB Connected");
+    // Create new connection
+    const connection = await mongoose.connect(process.env.MONGO_URI, {
+      bufferCommands: false, // Disable mongoose buffering for serverless
+      maxPoolSize: 1, // Limit connection pool for serverless
+    });
+    
+    cachedConnection = connection;
+    console.log("✅ New MongoDB connection established");
+    return connection;
   } catch (err) {
     console.error("❌ DB Connection Failed:", err.message);
-    process.exit(1);
+    throw err; // Don't exit process in serverless environment
   }
 };
 
